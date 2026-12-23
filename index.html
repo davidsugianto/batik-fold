@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Batik Fold</title>
+  <script src="vendor/playgama-bridge.js"></script>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="fonts/logo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="loading" class="screen">
+    <p class="logo">Batik Fold</p>
+    <div class="bar"><i id="loading-bar"></i></div>
+  </div>
+
+  <main id="title" class="screen" hidden>
+    <div class="corner">
+      <button id="language" class="chip" type="button"></button>
+      <button class="round" type="button" data-open="settings" data-label="settings" data-icon="gear"></button>
+    </div>
+    <div class="banner">
+      <i class="peg left"></i><i class="peg right"></i>
+      <h1 class="logo" data-t="title"></h1>
+      <p data-t="tagline"></p>
+    </div>
+    <div class="menu">
+      <button id="play" class="primary big" type="button"><b data-t="play"></b><small id="play-level"></small></button>
+      <button id="to-map" class="big" type="button"><span class="ico" data-icon="cloths"></span><span data-t="levels"></span></button>
+    </div>
+    <div class="bench" id="bench"></div>
+  </main>
+
+  <main id="map" class="screen" hidden>
+    <header class="topbar">
+      <button id="map-back" type="button" data-t="back"></button>
+      <h1 data-t="map"></h1>
+      <p class="total"><span class="ico" data-icon="star"></span><b id="total"></b></p>
+    </header>
+    <div id="lines"></div>
+  </main>
+
+  <main id="game" class="screen" hidden>
+    <header class="head">
+      <button id="to-levels" class="round" type="button" data-label="levels" data-icon="cloths"></button>
+      <div class="name"><h1 id="level-name"></h1><p id="chapter-name"></p></div>
+      <p id="steps"></p>
+      <button class="round" type="button" data-open="settings" data-label="settings" data-icon="gear"></button>
+    </header>
+    <section class="goal">
+      <div class="target"><i class="peg"></i><canvas id="target" role="img"></canvas></div>
+      <div class="notes"><p id="message" role="status"></p><ul id="mix"></ul></div>
+    </section>
+    <section class="cloth" id="cloth-area"><canvas id="cloth" tabindex="0" role="application"></canvas></section>
+    <section class="tools">
+      <div class="group" id="folds" role="group"></div>
+      <div class="group" id="caps" role="group"></div>
+      <div class="group" id="dyes" role="group"></div>
+      <div class="group actions">
+        <button id="undo" type="button"><span class="ico" data-icon="undo"></span><span data-t="undo"></span></button>
+        <button id="reset" type="button"><span class="ico" data-icon="reset"></span><span data-t="reset"></span></button>
+        <button id="hint" type="button"><span class="ico" data-icon="hint"></span><span data-t="hint"></span><b id="hint-count" class="badge"></b></button>
+        <button id="finish" class="primary" type="button" data-t="finish"></button>
+      </div>
+    </section>
+  </main>
+
+  <div id="win" class="overlay low" role="dialog" aria-modal="true" aria-labelledby="win-title" hidden>
+    <div id="petals"></div>
+    <div class="card">
+      <div id="win-stars" class="stars" role="img"></div>
+      <h2 id="win-title"></h2>
+      <p id="win-text"></p>
+      <p id="win-bonus" class="bonus"></p>
+      <div class="row">
+        <button id="retry" type="button" data-t="retry"></button>
+        <button id="next" class="primary" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settings" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="card">
+      <h2 id="settings-title" data-t="settings"></h2>
+      <button id="set-sound" class="switch" type="button" role="switch"><span data-t="sound"></span><b></b></button>
+      <button id="set-music" class="switch" type="button" role="switch"><span data-t="music"></span><b></b></button>
+      <p class="label"><span class="ico" data-icon="globe"></span><span data-t="language"></span></p>
+      <div class="row" id="set-language"></div>
+      <div class="row"><button class="primary" type="button" data-close data-t="done"></button></div>
+    </div>
+  </div>
+
+  <div id="more-hints" class="overlay" role="dialog" aria-modal="true" aria-labelledby="more-title" hidden>
+    <div class="card">
+      <h2 id="more-title" data-t="noHints"></h2>
+      <p id="more-text"></p>
+      <div class="row column">
+        <button id="watch" class="primary" type="button"><span class="ico" data-icon="ad"></span><span data-t="watch"></span></button>
+        <button id="later" type="button" data-t="later"></button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/ui/app.js"></script>
+</body>
+</html>
