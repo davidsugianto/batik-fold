@@ -28,7 +28,11 @@
     <div class="hero" aria-hidden="true"><div class="hanging"><i class="peg left"></i><i class="peg right"></i><canvas id="hero"></canvas></div></div>
     <div class="menu">
       <button id="play" class="primary big" type="button"><b data-t="play"></b><small id="play-level"></small></button>
-      <button id="to-map" class="big" type="button"><span class="ico" data-icon="cloths"></span><span data-t="levels"></span></button>
+      <div class="places">
+        <button id="to-map" type="button"><span class="ico" data-icon="cloths"></span><span data-t="placeLevels"></span></button>
+        <button id="to-daily" type="button"><span class="ico" data-icon="day"></span><span id="daily-place"></span></button>
+        <button id="to-shop" type="button"><span class="ico" data-icon="shop"></span><span data-t="shop"></span></button>
+      </div>
     </div>
     <div class="bench" id="bench"></div>
   </main>
@@ -42,9 +46,39 @@
     <div id="lines"></div>
   </main>
 
+  <main id="daily" class="screen" hidden>
+    <header class="topbar">
+      <button class="to-title" type="button" data-t="back"></button>
+      <h1 data-t="daily"></h1>
+      <p class="total"><span class="ico" data-icon="day"></span><b id="days"></b></p>
+    </header>
+    <div class="scroll">
+      <section class="today">
+        <div class="hanging"><i class="peg left"></i><i class="peg right"></i><canvas id="today-cloth" role="img"></canvas></div>
+        <div>
+          <h2 id="today-date"></h2>
+          <p id="today-stars" class="stars" role="img"></p>
+          <button id="play-today" class="primary big" type="button"></button>
+        </div>
+      </section>
+      <section class="gift" id="gift"><div id="gift-item"></div><div><p id="gift-text"></p><div class="bar"><i id="gift-bar"></i></div></div></section>
+      <section class="past"><h2 data-t="pastDays"></h2><div class="line" id="past"></div><p data-t="pastNote"></p></section>
+    </div>
+  </main>
+
+  <main id="shop" class="screen" hidden>
+    <header class="topbar">
+      <button class="to-title" type="button" data-t="back"></button>
+      <h1 data-t="shop"></h1>
+      <p class="total"><span class="ico" data-icon="shop"></span><b id="owned"></b></p>
+    </header>
+    <div class="awning" aria-hidden="true"></div>
+    <div class="scroll" id="shelves"></div>
+  </main>
+
   <main id="game" class="screen" hidden>
     <header class="head">
-      <button id="to-levels" class="round" type="button" data-label="levels" data-icon="cloths"></button>
+      <button id="to-levels" class="round" type="button" data-label="back" data-icon="cloths"></button>
       <div class="name"><h1 id="level-name"></h1><p id="chapter-name"></p></div>
       <p id="steps"></p>
       <button class="round" type="button" data-open="settings" data-label="settings" data-icon="gear"></button>
@@ -75,6 +109,7 @@
       <h2 id="win-title"></h2>
       <p id="win-text"></p>
       <p id="win-bonus" class="bonus"></p>
+      <div id="win-item" hidden><div class="goods"></div><b></b></div>
       <div class="journey"><span id="win-chapter"></span><div class="bar"><i id="win-bar"></i></div></div>
       <div class="row">
         <button id="retry" type="button" data-t="retry"></button>
@@ -96,12 +131,22 @@
 
   <div id="more-hints" class="overlay" role="dialog" aria-modal="true" aria-labelledby="more-title" hidden>
     <div class="card">
-      <h2 id="more-title" data-t="noHints"></h2>
+      <h2 id="more-title"></h2>
       <p id="more-text"></p>
       <div class="row column">
-        <button id="watch" class="primary" type="button"><span class="ico" data-icon="ad"></span><span data-t="watch"></span></button>
+        <button id="watch" class="primary" type="button"><span class="ico" data-icon="ad"></span><span id="watch-text"></span></button>
         <button id="later" type="button" data-t="later"></button>
       </div>
+    </div>
+  </div>
+
+  <div id="fitting" class="overlay" role="dialog" aria-modal="true" aria-labelledby="fitting-title" hidden>
+    <div class="card">
+      <h2 id="fitting-title"></h2>
+      <div id="fitting-item" class="goods"></div>
+      <p data-t="pickMotif"></p>
+      <div id="motifs"></div>
+      <div class="row"><button class="primary" type="button" data-close data-t="done"></button></div>
     </div>
   </div>
 

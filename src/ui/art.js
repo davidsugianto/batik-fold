@@ -10,6 +10,8 @@ export const icons = {
   gear: svg('0 0 24 24', `<path fill="currentColor" fill-rule="evenodd" d="m10.3 2-.5 2.6-1.7.7-2.2-1.5-2.4 2.4L5 8.4l-.7 1.7L1.7 10.6v3.4l2.6.5.7 1.7-1.5 2.2 2.4 2.4 2.2-1.5 1.7.7.5 2.6h3.4l.5-2.6 1.7-.7 2.2 1.5 2.4-2.4-1.5-2.2.7-1.7 2.6-.5v-3.4l-2.6-.5-.7-1.7 1.5-2.2-2.4-2.4-2.2 1.5-1.7-.7L13.7 2zM12 8.6a3.7 3.7 0 1 1 0 7.4 3.7 3.7 0 0 1 0-7.4z"/>`),
   globe: svg('0 0 24 24', line('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9.5h17M3.5 14.5h17M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18', 1.9)),
   cloths: svg('0 0 24 24', `${line('M2 5c6 2 14 2 20 0', 1.8)}<path d="M4 7.2c2 .4 4 .7 6 .8V19H4zM13 8c2-.1 4-.3 6.5-.8V16H13z" fill="currentColor"/>`),
+  day: svg('0 0 24 24', `<rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/>${line('M8 2.8v4M16 2.8v4M3.5 10h17', 2.2)}<path d="m12 12 3.4 3.4-3.4 3.4-3.4-3.4z" fill="currentColor"/>`),
+  shop: svg('0 0 24 24', `<path d="M4 3h16l2 6.5a2.8 2.8 0 0 1-5 1.2 2.8 2.8 0 0 1-5 0 2.8 2.8 0 0 1-5 0 2.8 2.8 0 0 1-5-1.2z" fill="currentColor"/>${line('M4.5 13v8h15v-8M10 21v-5h4v5', 2.2)}`),
   ad: svg('0 0 24 24', `<rect x="2.5" y="4.5" width="19" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m10 8.8 5.5 3.2-5.5 3.2z" fill="currentColor"/>`),
   star: svg('0 0 24 24', '<path d="m12 2 3 6.6 7.2.8-5.4 4.8 1.6 7L12 17.6 5.6 21.2l1.6-7L1.8 9.4 9 8.6z" fill="currentColor" stroke="#5a2f0c" stroke-width="1" stroke-linejoin="round"/>'),
   lock: svg('0 0 24 24', `<rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/>${line('M8 10.5V8a4 4 0 0 1 8 0v2.5', 2.4)}`),

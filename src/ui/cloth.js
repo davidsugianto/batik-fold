@@ -172,6 +172,14 @@ export function drawTarget(canvas, size, colors) {
   drawFace(fit(canvas, side), size, side / size, colors, null, 0);
 }
 
+// The pattern as an image address, for cutting other shapes out of it.
+export function clothImage({ size, target }) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 240;
+  drawFace(canvas.getContext('2d'), size, 240 / size, target, null, 0);
+  return canvas.toDataURL();
+}
+
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const ease = (t) => 1 - (1 - t) ** 3;
 const bump = (t) => Math.sin(clamp01(t) * Math.PI); // up and back down

@@ -2,14 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CHAPTER_HINTS, FREE_HINTS, chapterStars, completeLevel, finishedCount, nextLevel, parseProgress, record, totalStars, unlocked } from '../src/core/progress.js';
 
-const fresh = { v: 2, stars: {}, hints: FREE_HINTS, sound: true, music: true, lang: null };
+const fresh = { v: 2, stars: {}, daily: {}, motifs: {}, hints: FREE_HINTS, sound: true, music: true, lang: null };
 
 test('missing or broken saves start fresh', () => {
   for (const raw of ['', null, undefined, '{oops', '[]', 'null', [], 7, { stars: 5 }]) assert.deepEqual(parseProgress(raw), fresh);
 });
 
 test('reads a save given as text or as an object', () => {
-  const save = { v: 2, stars: { a: 3 }, hints: 1, sound: false, music: false, lang: 'id' };
+  const save = { v: 2, stars: { a: 3 }, daily: {}, motifs: {}, hints: 1, sound: false, music: false, lang: 'id' };
   assert.deepEqual(parseProgress(save), save);
   assert.deepEqual(parseProgress(JSON.stringify(save)), save);
 });

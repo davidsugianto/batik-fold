@@ -1,4 +1,4 @@
-// The game screen: one level being played.
+// The game screen: one puzzle being played, a numbered level or a daily pattern.
 import { buttonsFor, coached } from '../core/coach.js';
 import { DYES, apply, capSize, createState, isSolved, mismatches, regionSize, stars } from '../core/game.js';
 import { solve } from '../core/solver.js';
@@ -10,12 +10,12 @@ const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
 // finished() lists how many levels are done and whether a given one is.
-// takeHint() resolves true when the player may see a hint. onWin(index, stars, steps) follows a reveal.
+// takeHint() resolves true when the player may see a hint. onWin(level, stars, steps) follows a reveal.
 export function createPlay({ sound, finished, takeHint, onWin, onWrong }) {
   const canvas = $('cloth');
   const cloth = createClothView(canvas);
   let T;
-  let index = -1;
+  let index = -1; // position among the numbered levels; daily patterns have none
   let level;
   let history; // every state so far; the last one is current
   let cap;
@@ -35,7 +35,7 @@ export function createPlay({ sound, finished, takeHint, onWin, onWrong }) {
 
   // The first level explains itself step by step; later ones may carry a single tip.
   function guide() {
-    if (index > 0) return T.tips[index + 1];
+    if (index !== 0) return T.tips[index + 1];
     const s = state();
     if (!solve(s, level.target, level)) return T.dead;
     return T.first[isSolved(s, level.target) ? 2 : s.wax.some(Boolean) ? 1 : 0];
@@ -82,18 +82,18 @@ export function createPlay({ sound, finished, takeHint, onWin, onWrong }) {
     $('mix').setAttribute('aria-label', T.mix);
     for (const [id, label] of [['folds', T.fold], ['caps', T.wax], ['dyes', T.dye]]) $(id).setAttribute('aria-label', label);
     if (!level) return;
-    $('level-name').textContent = T.level(index + 1);
-    $('chapter-name').textContent = T.chapters[level.chapter];
+    $('level-name').textContent = level.day ? T.daily : T.level(index + 1);
+    $('chapter-name').textContent = level.day ? T.date(level.day) : T.chapters[level.chapter];
     buildTools();
     refresh();
     say(guide() ?? T.start);
     lead();
   }
 
-  function open(i) {
+  function open(next) {
     turn++;
-    index = i;
-    level = LEVELS[i];
+    level = next;
+    index = LEVELS.indexOf(level);
     history = [createState(level.size, level.base)];
     [cap] = level.caps;
     cursor = null;
@@ -228,12 +228,12 @@ export function createPlay({ sound, finished, takeHint, onWin, onWrong }) {
       sound.wrong();
       say(T.wrong(mismatches(s, level.target).length));
       cloth.animate('wrong', s);
-      onWrong(index);
+      onWrong(level);
       return;
     }
     await cloth.animate('shine', { ...s, fold: 'none', wax: new Uint8Array(s.wax.length) });
     if (mine === turn) await wait(150);
-    if (mine === turn) onWin(index, stars(s.steps, level.par), s.steps);
+    if (mine === turn) onWin(level, stars(s.steps, level.par), s.steps);
     else cloth.show(state());
   }
 
@@ -317,5 +317,5 @@ export function createPlay({ sound, finished, takeHint, onWin, onWrong }) {
   }
   new ResizeObserver(layout).observe($('cloth-area'));
 
-  return { open, setText, index: () => index, leave() { turn++; }, pause: cloth.pause, resume: cloth.resume };
+  return { open, setText, level: () => level, leave() { turn++; }, pause: cloth.pause, resume: cloth.resume };
 }

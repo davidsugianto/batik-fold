@@ -21,7 +21,8 @@ export function createSound() {
 
   function sync() {
     if (!ctx) return;
-    if (audible()) ctx.resume(); else ctx.suspend();
+    // iOS refuses to resume while a call or another app holds the audio; the next tap tries again.
+    (audible() ? ctx.resume() : ctx.suspend()).catch(() => {});
     const wanted = settings.music && buffers.music;
     if (wanted && !song) {
       const gain = ctx.createGain();
@@ -53,7 +54,14 @@ export function createSound() {
     loadEffects: (onEach) => Promise.all(EFFECTS.map((name) => load(name).catch(() => {}).then(() => onEach(1 / EFFECTS.length)))),
     loadMusic: () => load('music').then(sync, () => {}),
     // Browsers only allow audio after a gesture; call this from one.
-    unlock() { ctx ??= new AudioContext(); sync(); },
+    unlock() {
+      if (!ctx) {
+        // Otherwise an iPhone in silent mode mutes Web Audio completely. The game has its own switches.
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* stays quiet in silent mode */ }
+        ctx = new AudioContext();
+      }
+      sync();
+    },
     set(changes) { Object.assign(settings, changes); sync(); },
     hold(reason, on) { if (on) holds.add(reason); else holds.delete(reason); sync(); },
     play(name) { start(name); },

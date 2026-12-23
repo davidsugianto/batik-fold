@@ -101,11 +101,10 @@ function makeBase(text, size) {
   return Array.from({ length: size * size }, (_, i) => (BASES[shape](Math.floor(i / size), i % size, size) ? DYES[dye] : 0));
 }
 
-export const CHAPTERS = DATA.map((levels, chapter) => levels.map(([size, caps, dyes, folds, par, recipe, start], i) => {
+export function makeLevel([size, caps, dyes, folds, par, recipe, start], names) {
   const base = start ? makeBase(start, size) : null;
   return {
-    id: `${chapter + 1}-${i + 1}`,
-    chapter,
+    ...names,
     size,
     caps: caps.split(' '),
     dyes: dyes.split(' '),
@@ -114,6 +113,8 @@ export const CHAPTERS = DATA.map((levels, chapter) => levels.map(([size, caps, d
     base,
     target: parseRecipe(recipe).reduce((s, a) => apply(s, a), createState(size, base)).colors,
   };
-}));
+}
+
+export const CHAPTERS = DATA.map((levels, chapter) => levels.map((data, i) => makeLevel(data, { id: `${chapter + 1}-${i + 1}`, chapter })));
 
 export const LEVELS = CHAPTERS.flat();

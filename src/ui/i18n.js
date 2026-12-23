@@ -1,4 +1,8 @@
+import { dateOf } from '../core/daily.js';
+
 export const LANGUAGE_NAMES = { en: 'English', id: 'Bahasa Indonesia' };
+
+const format = (lang, parts, day) => new Intl.DateTimeFormat(lang, parts).format(dateOf(day));
 
 const TEXT = {
   en: {
@@ -31,6 +35,15 @@ const TEXT = {
     bonus: (name, n) => `Chapter “${name}” complete: +${n} hints`, all: 'You finished all 60 patterns. Thank you for playing!',
     noHints: 'Out of hints', noHintsText: 'Watch an ad to get 3 hints? You can also keep playing without them.', watch: 'Watch ad: +3 hints', later: 'Not now',
     noAd: 'No ad is available right now. Please try again later.',
+    placeLevels: 'Levels', daily: 'Daily pattern', placeDaily: 'Daily', opensAt: (n) => `Level ${n}`, shop: 'Shop',
+    dailyLocked: (n) => `Daily patterns open after level ${n}.`,
+    date: (day) => format('en', { weekday: 'long', day: 'numeric', month: 'long' }, day), weekday: (day) => format('en', { weekday: 'short' }, day),
+    playToday: 'Play today’s pattern', pastDays: 'Earlier this week', pastNote: 'Your count never goes back to zero.',
+    missedTitle: 'Catch up on this day?', missedText: (date) => `Watch an ad to play the pattern of ${date}.`, missedWatch: 'Watch ad and play',
+    dailyBonus: (n) => `+${n} hint`, dailyNow: 'Daily patterns are open now!',
+    giftNext: (n, item) => `${n === 1 ? '1 more day' : `${n} more days`} for the ${item}`, giftDone: (n) => `${n} daily patterns finished`, daysOf: (n, all) => `${n}/${all} days`,
+    items: { bag: 'Bag', scarf: 'Scarf', shirt: 'Shirt', fan: 'Fan', umbrella: 'Umbrella', dress: 'Dress', cushion: 'Cushion', lantern: 'Lantern', kite: 'Kite' },
+    newItem: (item) => `New in your shop: ${item}`, fromChapter: (name) => `Finish “${name}”`, fromDays: (n) => `${n} daily patterns`, pickMotif: 'Pick one of your patterns', notYet: 'not made yet',
     sound: 'Sound', music: 'Music', on: 'On', off: 'Off', language: 'Language',
   },
   id: {
@@ -63,6 +76,15 @@ const TEXT = {
     bonus: (name, n) => `Bab “${name}” selesai: +${n} petunjuk`, all: 'Semua 60 pola selesai. Terima kasih sudah bermain!',
     noHints: 'Petunjuk habis', noHintsText: 'Tonton iklan untuk mendapat 3 petunjuk? Kamu juga bisa lanjut tanpa petunjuk.', watch: 'Tonton iklan: +3 petunjuk', later: 'Nanti saja',
     noAd: 'Iklan belum tersedia. Coba lagi nanti.',
+    placeLevels: 'Level', daily: 'Pola Harian', placeDaily: 'Harian', opensAt: (n) => `Level ${n}`, shop: 'Butik',
+    dailyLocked: (n) => `Pola Harian terbuka setelah level ${n}.`,
+    date: (day) => format('id', { weekday: 'long', day: 'numeric', month: 'long' }, day), weekday: (day) => format('id', { weekday: 'short' }, day),
+    playToday: 'Main pola hari ini', pastDays: 'Hari sebelumnya', pastNote: 'Hitungan harimu tidak pernah hangus.',
+    missedTitle: 'Kejar hari yang terlewat?', missedText: (date) => `Tonton iklan untuk memainkan pola ${date}.`, missedWatch: 'Tonton iklan lalu main',
+    dailyBonus: (n) => `+${n} petunjuk`, dailyNow: 'Pola Harian sekarang terbuka!',
+    giftNext: (n, item) => `${n} hari lagi untuk ${item}`, giftDone: (n) => `${n} pola harian selesai`, daysOf: (n, all) => `${n}/${all} hari`,
+    items: { bag: 'Tas', scarf: 'Selendang', shirt: 'Kemeja', fan: 'Kipas', umbrella: 'Payung', dress: 'Gaun', cushion: 'Bantal', lantern: 'Lentera', kite: 'Layang-layang' },
+    newItem: (item) => `Baru di Butik: ${item}`, fromChapter: (name) => `Tamatkan “${name}”`, fromDays: (n) => `${n} pola harian`, pickMotif: 'Pilih salah satu motif buatanmu', notYet: 'belum jadi',
     sound: 'Suara', music: 'Musik', on: 'Nyala', off: 'Mati', language: 'Bahasa',
   },
 };

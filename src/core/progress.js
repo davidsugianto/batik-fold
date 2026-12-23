@@ -4,17 +4,16 @@ export const LANGUAGES = ['en', 'id'];
 
 // Accepts the stored value as text or object; anything unusable falls back field by field.
 export function parseProgress(raw) {
-  const p = { v: 2, stars: {}, hints: FREE_HINTS, sound: true, music: true, lang: null };
+  const p = { v: 2, stars: {}, daily: {}, motifs: {}, hints: FREE_HINTS, sound: true, music: true, lang: null };
   let data = raw;
   if (typeof raw === 'string') {
     try { data = JSON.parse(raw); } catch { return p; }
   }
   if (!data || typeof data !== 'object') return p;
-  if (data.stars && typeof data.stars === 'object') {
-    for (const [id, n] of Object.entries(data.stars)) {
-      if (Number.isInteger(n) && n >= 1 && n <= 3) p.stars[id] = n;
-    }
-  }
+  const rated = (n) => Number.isInteger(n) && n >= 1 && n <= 3;
+  for (const [id, n] of Object.entries(data.stars ?? {})) if (rated(n)) p.stars[id] = n;
+  for (const [day, n] of Object.entries(data.daily ?? {})) if (/^\d+$/.test(day) && rated(n)) p.daily[day] = n;
+  for (const [item, motif] of Object.entries(data.motifs ?? {})) if (typeof motif === 'string') p.motifs[item] = motif;
   if (Number.isInteger(data.hints) && data.hints >= 0) p.hints = data.hints;
   if (typeof data.sound === 'boolean') p.sound = data.sound;
   if (typeof data.music === 'boolean') p.music = data.music;
