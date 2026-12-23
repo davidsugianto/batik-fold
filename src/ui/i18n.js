@@ -33,7 +33,7 @@ const TEXT = {
     sound: 'Sound', music: 'Music', on: 'On', off: 'Off', language: 'Language',
   },
   id: {
-    title: 'Lipat Batik', tagline: 'Lipat. Malam. Celup.', loading: 'Memanaskan malam…',
+    title: 'Batik Fold', tagline: 'Lipat. Malam. Celup.', loading: 'Memanaskan malam…',
     play: 'Main', resume: (n) => `Level ${n}`, levels: 'Pilih level', settings: 'Pengaturan', back: 'Kembali', done: 'Selesai',
     level: (n) => `Level ${n}`, map: 'Jemuran', locked: 'terkunci', starsLabel: (n) => `${n} dari 3 bintang`,
     chapters: ['Cap Pertama', 'Lipatan', 'Tumpukan', 'Kain Berwarna', 'Tiga Warna', 'Mahakarya'],

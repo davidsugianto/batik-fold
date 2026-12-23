@@ -40,5 +40,5 @@ createServer(async (req, res) => {
   }
 }).listen(port, wifi ? '0.0.0.0' : '127.0.0.1', () => {
   const hosts = wifi ? Object.values(networkInterfaces()).flat().filter((n) => n.family === 'IPv4' && !n.internal).map((n) => n.address) : ['localhost'];
-  for (const host of hosts) console.log(`Lipat Batik: http://${host}:${port}`);
+  for (const host of hosts) console.log(`Batik Fold: http://${host}:${port}`);
 });

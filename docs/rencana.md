@@ -1,4 +1,4 @@
-# Lipat Batik (Batik Fold)
+# Batik Fold
 
 Puzzle melipat, memberi malam, dan mencelup kain. Tujuan: rilis di playgama.ai, lalu katalog Playgama dan YouTube Playables.
 
@@ -38,5 +38,5 @@ Tes membuktikan setiap level bisa selesai dan angka terpendeknya benar. Kain yan
 - [ ] Coba di iPhone dan Android asli, termasuk suaranya
 - [ ] Gambar diolah oleh orang (syarat Playgama: tidak boleh 100% buatan AI)
 - [ ] Akun developer.playgama.com dan perjanjiannya dibaca
-- [ ] Cek merek "Batik Fold" dan "Lipat Batik"
+- [ ] Cek merek "Batik Fold"
 - [ ] Rating usia IARC (untuk YouTube)
