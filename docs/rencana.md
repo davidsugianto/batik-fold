@@ -11,6 +11,15 @@ Puzzle melipat, memberi malam, dan mencelup kain. Tujuan: rilis di playgama.ai, 
 Enam bab, masing-masing 10 level: Cap Pertama, Lipatan, Tumpukan, Kain Berwarna, Tiga Warna, Mahakarya.
 Tes membuktikan setiap level bisa selesai dan angka terpendeknya benar. Kain yang sudah berwarna tidak boleh memakai warna yang juga ditawarkan di level itu, karena pembuktian solver bergantung padanya.
 
+## Pemain baru
+- Pertama kali membuka game: langsung masuk level 1, tanpa layar judul. Tangan pemandu menunjukkan langkah berikutnya di level 1 dan lipatan pertama di level 11.
+- Tombol muncul bertahap: Undo dan Lorod setelah 1 level selesai, Petunjuk setelah 2, Ulang setelah 3. Di level 1, Undo muncul kalau langkahnya buntu dan Lorod muncul kalau polanya sudah cocok.
+- Data yang dicatat lewat SDK: `tutorial_completed`, `level_result`, dan `wrong_reveal`. Isinya hanya angka permainan, tanpa data pribadi.
+
+## Tahap berikutnya (menunggu data pemain)
+- Pola Harian: satu puzzle baru setiap hari.
+- Butik: bab yang tamat menjadi baju, tas, atau selendang.
+
 ## Iklan dan petunjuk
 - Interstitial: hanya saat menekan Lanjut, mulai setelah level 3. Jeda minimal 60 detik diatur SDK.
 - Petunjuk: mulai dengan 3, +3 per bab selesai, +3 dari iklan berhadiah yang sukarela. Jika portal tidak punya iklan berhadiah, petunjuk gratis.

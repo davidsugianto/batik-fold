@@ -35,14 +35,20 @@ export function capArt(cap) {
 }
 
 export function foldArt(fold) {
-  const cloth = '#f7ecd2';
+  const cloth = '#fffaf0';
   const edge = '#8a3b22';
-  const ghost = `<rect x="11" y="11" width="42" height="42" fill="none" stroke="${cloth}" stroke-opacity=".6" stroke-width="2" stroke-dasharray="4 4"/>`;
+  const ghost = `<rect x="11" y="11" width="42" height="42" fill="none" stroke="${edge}" stroke-opacity=".55" stroke-width="2" stroke-dasharray="4 4"/>`;
   const sheet = (w, h, layers) => `${layers > 1 ? `<path d="M${13 + w} 15v${h}M15 ${13 + h}h${w}" stroke="#c9a870" stroke-width="4"/>` : ''}
     <rect x="11" y="11" width="${w}" height="${h}" fill="${cloth}" stroke="${edge}" stroke-width="2.5"/>
     <path d="M${11 + w / 2} ${11 + h / 2 - 6}l6 6-6 6-6-6z" fill="${edge}"/>`;
   return svg('0 0 64 64', { none: sheet(42, 42, 1), lr: ghost + sheet(21, 42, 2), ud: ghost + sheet(42, 21, 2), quad: ghost + sheet(21, 21, 2) }[fold]);
 }
+
+// A pointing hand. The fingertip is at the top left corner of its box.
+export const hand = svg('0 0 64 72', `
+  <path d="M8 6c4-4 10-3 12 2l8 21c2-4 8-5 11-1 3-3 8-3 10 1 4-2 9 1 10 6l2 12c2 13-5 22-17 23-10 1-17-3-22-11L9 43c-3-5 3-10 8-7l3 3L6 13c-1-3 0-5 2-7z" fill="#ffe2bf" stroke="#5a2f0c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m28 29 4 10M39 28l3 9M49 29l2 8" fill="none" stroke="#5a2f0c" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M10 9c2-2 5-1 6 1" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`);
 
 // A clay dye jar. `color` fills it to the brim.
 export const jarArt = (color) => svg('0 0 64 64', `

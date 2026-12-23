@@ -94,3 +94,15 @@ test('an ad that opened is waited for however long it runs', async () => {
   setTimeout(() => { b.advertisement.emit('r', 'rewarded'); b.advertisement.emit('r', 'closed'); }, 60);
   assert.equal(await result, true);
 });
+
+test('game events reach the SDK analytics and never break the game', async () => {
+  const b = fakeBridge();
+  const sent = [];
+  b.analytics = { send: (...event) => sent.push(event) };
+  (await createPlatform(b)).track('level_result', { level: 3, stars: 2 });
+  assert.deepEqual(sent, [['level_result', { level: 3, stars: 2 }]]);
+  b.analytics.send = () => { throw new Error('blocked'); };
+  (await createPlatform(b)).track('level_result', {});
+  (await createPlatform(fakeBridge())).track('level_result', {});
+  (await createPlatform(undefined)).track('level_result', {});
+});

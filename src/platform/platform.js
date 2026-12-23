@@ -36,6 +36,8 @@ export async function createPlatform(bridge, { adWait = 6000 } = {}) {
     ready() { if (on) quiet(bridge.platform.sendMessage('game_ready')); },
     levelStarted(level) { if (on) quiet(bridge.platform.sendMessage('level_started', { level: String(level) })); },
     levelCompleted(level) { if (on) quiet(bridge.platform.sendMessage('level_completed', { level: String(level) })); },
+    // Events only this game knows about. The messages above are recorded by Bridge itself.
+    track(name, data) { try { if (on) bridge.analytics.send(name, data); } catch { /* never the player's problem */ } },
 
     load: async () => (on ? bridge.storage.get(SAVE_KEY).catch(() => null) : null),
     save: async (data) => { if (on) await quiet(bridge.storage.set(SAVE_KEY, data)); },

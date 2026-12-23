@@ -1,4 +1,4 @@
-import { DYES, capSize, mismatches, regionSize, stampCells } from '../core/game.js';
+import { CAPS, DYES, capSize, mismatches, regionSize, stampCells } from '../core/game.js';
 
 export const COLORS = ['#f7efdd', '#e9b437', '#bf3b2f', '#dd7a2c', '#2f63a8', '#3f8553', '#70448a', '#4b2b1e'];
 const INK = ['#c9b48a', '#8d5f0c', '#f0a08c', '#7c3209', '#a9c9ee', '#c4e3b0', '#d9b6e8', '#d9a566'];
@@ -84,18 +84,20 @@ function drawGridAndOutline(ctx, size, cell, colors) {
   ctx.stroke();
 }
 
+// `melt` runs from 0 to 1: cells let go one after another and the wax runs down the cloth.
 function drawWax(ctx, size, cell, wax, melt) {
   if (melt >= 1) return;
   ctx.save();
-  ctx.globalAlpha *= 1 - melt;
+  const alpha = ctx.globalAlpha;
   for (let i = 0; i < wax.length; i++) {
     if (!wax[i]) continue;
     const x = (i % size) * cell;
     const y = Math.floor(i / size) * cell;
+    const k = ((i * 37) % 11) / 11; // fixed per cell, so nothing flickers between frames
+    const gone = Math.min(1, Math.max(0, (melt - k * 0.35) / 0.65));
+    ctx.globalAlpha = alpha * (1 - gone);
     ctx.fillStyle = 'rgba(255,240,205,.42)';
-    ctx.fillRect(x, y, cell, cell * (1 + melt * 0.5));
-    // Crackle: fixed per cell so it does not flicker between frames.
-    const k = ((i * 37) % 11) / 11;
+    ctx.fillRect(x, y, cell, cell);
     ctx.strokeStyle = 'rgba(120,70,20,.38)';
     ctx.lineWidth = Math.max(0.7, cell * 0.022);
     ctx.beginPath();
@@ -103,7 +105,20 @@ function drawWax(ctx, size, cell, wax, melt) {
     ctx.lineTo(x + cell * (0.35 + k * 0.2), y + cell * (0.35 + k * 0.2));
     ctx.lineTo(x + cell, y + cell * (0.75 - k * 0.5));
     ctx.stroke();
+    if (gone > 0 && gone < 1) {
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#ffc85e';
+      for (const [at, reach] of [[0.28, 1.1], [0.72, 0.7 + k * 0.6]]) {
+        const top = y + cell * (0.35 + gone * 0.5);
+        ctx.lineWidth = cell * 0.13 * (1 - gone * 0.6);
+        ctx.beginPath();
+        ctx.moveTo(x + cell * at, top);
+        ctx.lineTo(x + cell * at, top + cell * reach * gone);
+        ctx.stroke();
+      }
+    }
   }
+  ctx.globalAlpha = alpha * (1 - melt);
   traceEdges(ctx, size, cell, (a, b) => wax[a] && (b < 0 || !wax[b]), cell * 0.05);
   ctx.lineCap = 'round';
   ctx.lineWidth = Math.max(3, cell * 0.11);
@@ -157,9 +172,51 @@ export function drawTarget(canvas, size, colors) {
   drawFace(fit(canvas, side), size, side / size, colors, null, 0);
 }
 
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const ease = (t) => 1 - (1 - t) ** 3;
+const bump = (t) => Math.sin(clamp01(t) * Math.PI); // up and back down
 const foldAmounts = (fold) => ({ x: fold === 'lr' || fold === 'quad' ? 1 : 0, y: fold === 'ud' || fold === 'quad' ? 1 : 0 });
-const DURATION = { fold: 320, stamp: 220, dip: 700, melt: 800, wrong: 1400 };
+const DURATION = { enter: 420, fold: 420, stamp: 440, dip: 1000, melt: 1100, shine: 700, wrong: 1400 };
+const TOUCHDOWN = 0.28; // when the stamp meets the cloth, as a share of its animation
+
+// The copper block itself, `lift` cells above the cloth.
+function drawBlock(ctx, cap, r, c, cell, lift) {
+  const { h, w } = capSize(cap);
+  const cells = CAPS[cap].flatMap((row, dr) => [...row].flatMap((ch, dc) => (ch === '#' ? [[dc, dr]] : [])));
+  const each = (dx, dy, draw) => { for (const [x, y] of cells) draw(x * cell + dx, y * cell + dy); };
+  ctx.save();
+  ctx.translate((c + w / 2) * cell, (r + h / 2) * cell);
+  ctx.fillStyle = 'rgba(30,10,0,.35)';
+  ctx.save();
+  ctx.translate((-w / 2) * cell, (-h / 2) * cell);
+  each(lift * cell * 0.35, lift * cell * 0.7, (x, y) => ctx.fillRect(x, y, cell, cell));
+  ctx.restore();
+  ctx.translate(0, -lift * cell * 0.5);
+  ctx.scale(1 + lift * 0.18, 1 + lift * 0.18);
+  ctx.translate((-w / 2) * cell, (-h / 2) * cell);
+  ctx.fillStyle = '#7a3815';
+  each(0, cell * 0.12, (x, y) => ctx.fillRect(x, y, cell + 0.5, cell + 0.5));
+  ctx.fillStyle = '#d9803f';
+  each(0, 0, (x, y) => ctx.fillRect(x, y, cell + 0.5, cell + 0.5));
+  ctx.fillStyle = '#ffd9a8';
+  each(cell / 2, cell / 2, (x, y) => {
+    const d = cell * 0.24;
+    ctx.beginPath();
+    ctx.moveTo(x, y - d); ctx.lineTo(x + d, y); ctx.lineTo(x, y + d); ctx.lineTo(x - d, y);
+    ctx.fill();
+  });
+  ctx.restore();
+}
+
+function drawSpark(ctx, x, y, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    const d = i % 2 ? r * 0.28 : r;
+    ctx.lineTo(x + Math.sin(a) * d, y - Math.cos(a) * d);
+  }
+  ctx.fill();
+}
 
 export function createClothView(canvas) {
   let side = 0;
@@ -171,6 +228,7 @@ export function createClothView(canvas) {
   let frame = 0;
   let paused = false;
   let pausedAt = 0;
+  let pictures = []; // the last few cloth faces, so an animation frame only copies pixels
 
   const request = () => { if (!frame && !paused) frame = requestAnimationFrame(tick); };
 
@@ -188,13 +246,71 @@ export function createClothView(canvas) {
     if (anim || hint) request();
   }
 
+  function picture(of, waxed, inner) {
+    const px = Math.max(1, Math.round(inner * Math.min(window.devicePixelRatio || 1, 2)));
+    let found = pictures.find((p) => p.of === of && p.waxed === waxed && p.image.width === px);
+    if (!found) {
+      const image = document.createElement('canvas');
+      image.width = image.height = px;
+      const c = image.getContext('2d');
+      c.scale(px / inner, px / inner);
+      drawFace(c, of.size, inner / of.size, of.colors, waxed ? of.wax : null, 0);
+      found = { of, waxed, image };
+      pictures = [found, ...pictures.slice(0, 3)];
+    }
+    return found.image;
+  }
+
+  // Dye climbs the cloth in uneven fingers. A paler edge runs ahead of it, as it does in real cotton.
+  function drawDip(c, inner, cell, t) {
+    const { from, action } = anim;
+    const dye = COLORS[DYES[action.dye]];
+    const rise = ease(clamp01(t / 0.85));
+    const edge = (ahead) => {
+      const level = inner * (1.12 - rise * 1.3) - ahead * cell;
+      c.beginPath();
+      c.moveTo(0, inner);
+      for (let i = 0; i <= 40; i++) {
+        const u = i / 40;
+        c.lineTo(u * inner, level + cell * (0.3 * Math.sin(u * 19 + 1) + 0.2 * Math.sin(u * 41 + t * 5) + 0.1 * Math.sin(u * 8 - t * 9)));
+      }
+      c.lineTo(inner, inner);
+      c.closePath();
+    };
+    c.drawImage(picture(from, true, inner), 0, 0, inner, inner);
+    const alpha = c.globalAlpha;
+    for (const [ahead, strength] of [[0.55, 0.3], [0.25, 0.5], [0, 1]]) {
+      c.save();
+      edge(ahead);
+      c.clip();
+      c.globalAlpha = alpha * strength;
+      c.drawImage(picture(state, true, inner), 0, 0, inner, inner);
+      if (strength === 1) {
+        c.globalAlpha = alpha * 0.5 * (1 - t);
+        c.fillStyle = dye;
+        c.fillRect(0, 0, inner, inner);
+        // Dye cannot enter waxed cells: it beads up on them and runs off.
+        c.globalAlpha = alpha * clamp01((1 - t) * 2.2);
+        for (let i = 0; i < state.wax.length; i++) {
+          if (!state.wax[i]) continue;
+          for (const [x, y, r] of [[0.3, 0.3, 0.1], [0.68, 0.45, 0.13], [0.42, 0.74, 0.08]]) {
+            c.beginPath();
+            c.arc(((i % state.size) + x) * cell, (Math.floor(i / state.size) + y + t * 0.18) * cell, r * cell, 0, Math.PI * 2);
+            c.fill();
+          }
+        }
+      }
+      c.restore();
+    }
+  }
+
   function paint(now) {
     if (!state || !side) return;
     const ctx = fit(canvas, side);
     const pad = side * PAD;
     const inner = side - pad * 2;
     const cell = inner / state.size;
-    const t = anim ? Math.min(1, Math.max(0, (now - anim.t0) / DURATION[anim.kind])) : 1;
+    const t = anim ? clamp01((now - anim.t0) / DURATION[anim.kind]) : 1;
     const kind = anim?.kind;
 
     let amount = foldAmounts(state.fold);
@@ -202,37 +318,46 @@ export function createClothView(canvas) {
       const a = foldAmounts(anim.from.fold);
       amount = { x: a.x + (amount.x - a.x) * ease(t), y: a.y + (amount.y - a.y) * ease(t) };
     } else if (kind === 'melt') {
-      amount = { x: amount.x * (1 - ease(t)), y: amount.y * (1 - ease(t)) };
+      const open = ease(clamp01(t * 1.6));
+      amount = { x: amount.x * (1 - open), y: amount.y * (1 - open) };
     }
-    const melt = kind === 'melt' ? ease(t) : 0;
     const face = (c) => {
-      if (kind !== 'dip') return drawFace(c, state.size, cell, state.colors, state.wax, melt);
-      drawFace(c, state.size, cell, anim.from.colors, state.wax, 0);
-      const level = inner * (1 - ease(t) * 1.08);
-      c.save();
-      c.beginPath();
-      c.moveTo(0, inner);
-      c.lineTo(0, level);
-      for (let x = 0; x <= inner; x += inner / 24) c.lineTo(x, level + Math.sin(x / inner * 14 + t * 12) * cell * 0.09);
-      c.lineTo(inner, inner);
-      c.clip();
-      drawFace(c, state.size, cell, state.colors, state.wax, 0);
-      c.fillStyle = COLORS[DYES[anim.action.dye]];
-      c.globalAlpha *= 0.45 * (1 - t);
-      c.fillRect(0, 0, inner, inner);
-      c.restore();
+      if (kind === 'dip') return drawDip(c, inner, cell, t);
+      if (kind === 'melt') {
+        c.drawImage(picture(state, false, inner), 0, 0, inner, inner);
+        return drawWax(c, state.size, cell, state.wax, t);
+      }
+      return c.drawImage(picture(kind === 'stamp' && t < TOUCHDOWN ? anim.from : state, true, inner), 0, 0, inner, inner);
     };
 
     ctx.save();
     ctx.translate(pad, pad);
+    if (kind === 'enter') {
+      ctx.globalAlpha = clamp01(t * 2);
+      ctx.translate(0, -inner * 0.14 * (1 - ease(t)));
+    } else if (kind === 'dip') {
+      ctx.translate(0, pad * 0.7 * bump(t * 1.3));
+    } else if (kind === 'shine') {
+      const grow = 1 + 0.035 * bump(t);
+      ctx.translate((inner * (1 - grow)) / 2, (inner * (1 - grow)) / 2);
+      ctx.scale(grow, grow);
+    }
     const half = inner / 2;
+    const w = inner - half * amount.x;
+    const h = inner - half * amount.y;
     // Folded-away layers stay visible as a faint ghost, so nothing is hidden from the player.
     const ghost = Math.max(amount.x, amount.y);
     if (ghost > 0) {
       ctx.save();
-      ctx.globalAlpha = 0.3 * ghost;
+      ctx.globalAlpha *= 0.3 * ghost;
       face(ctx);
       ctx.restore();
+      // The stacked layers underneath show as a thick edge.
+      for (const layer of [2, 1]) {
+        const out = layer * Math.max(2, side * 0.008) * ghost;
+        ctx.fillStyle = layer === 2 ? '#a98a5c' : '#e0c999';
+        ctx.fillRect(0, 0, w + (amount.x ? out : 0), h + (amount.y ? out : 0));
+      }
     }
     const part = (x, y) => {
       const sx = x ? 1 - amount.x : 1;
@@ -251,8 +376,6 @@ export function createClothView(canvas) {
     };
     part(1, 1); part(1, 0); part(0, 1); part(0, 0);
 
-    const w = inner - half * amount.x;
-    const h = inner - half * amount.y;
     ctx.strokeStyle = '#fff7e2';
     ctx.lineWidth = Math.max(2, side * 0.008);
     ctx.strokeRect(0, 0, w, h);
@@ -282,7 +405,27 @@ export function createClothView(canvas) {
     };
     if (hint) outline(cellsOf(hint), '#7ff0d2', 3, `rgba(127,240,210,${0.25 + 0.2 * Math.sin(now / 180)})`);
     if (preview && !anim) outline(cellsOf(preview), '#ffcf5c', 3, 'rgba(255,207,92,.28)');
-    if (kind === 'stamp') outline(cellsOf(anim.action), '#ffd27a', 2 + 5 * (1 - t), `rgba(255,226,160,${0.8 * (1 - t)})`);
+    if (kind === 'stamp') {
+      const { cap, r, c } = anim.action;
+      const after = clamp01((t - TOUCHDOWN) / (1 - TOUCHDOWN));
+      // Fresh wax glows hot on every layer it went through, then cools.
+      if (after > 0) outline(cellsOf(anim.action), '#ffd27a', 2 + 5 * (1 - after), `rgba(255,176,60,${0.75 * (1 - after)})`);
+      ctx.save();
+      ctx.globalAlpha = after ? clamp01(1 - after * 1.7) : clamp01(t / 0.1);
+      drawBlock(ctx, cap, r, c, cell, after ? after : 1 - t / TOUCHDOWN);
+      ctx.restore();
+    }
+    if (kind === 'shine') {
+      const at = inner * (-0.5 + 2 * ease(t));
+      const glint = ctx.createLinearGradient(at - inner * 0.3, 0, at + inner * 0.3, inner * 0.35);
+      glint.addColorStop(0, 'rgba(255,255,255,0)');
+      glint.addColorStop(0.5, 'rgba(255,250,225,.6)');
+      glint.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = glint;
+      ctx.fillRect(0, 0, inner, inner);
+      ctx.fillStyle = '#fff6cf';
+      for (let i = 0; i < 9; i++) drawSpark(ctx, inner * (((i * 41 + 13) % 97) / 97), inner * (((i * 67 + 29) % 89) / 89), inner * 0.05 * bump((t - (i % 5) * 0.1) / 0.6));
+    }
     if (kind === 'wrong') outline(mismatches(state, target), '#ff5a4d', 3, `rgba(255,70,50,${0.35 * (1 - t)})`);
     ctx.restore();
   }
@@ -297,6 +440,13 @@ export function createClothView(canvas) {
       const from = state;
       state = next;
       return new Promise((done) => { anim = { kind, t0: performance.now(), from, action, done }; request(); });
+    },
+    // Where the middle of a stamp lies on the page.
+    centre({ cap, r, c }) {
+      const box = canvas.getBoundingClientRect();
+      const cell = (side * (1 - PAD * 2)) / state.size;
+      const { h, w } = capSize(cap);
+      return { x: box.left + side * PAD + (c + w / 2) * cell, y: box.top + side * PAD + (r + h / 2) * cell };
     },
     setPreview(p) { preview = p; request(); },
     setHint(h) { hint = h; request(); },

@@ -25,6 +25,7 @@
       <h1 class="logo" data-t="title"></h1>
       <p data-t="tagline"></p>
     </div>
+    <div class="hero" aria-hidden="true"><div class="hanging"><i class="peg left"></i><i class="peg right"></i><canvas id="hero"></canvas></div></div>
     <div class="menu">
       <button id="play" class="primary big" type="button"><b data-t="play"></b><small id="play-level"></small></button>
       <button id="to-map" class="big" type="button"><span class="ico" data-icon="cloths"></span><span data-t="levels"></span></button>
@@ -64,6 +65,7 @@
         <button id="finish" class="primary" type="button" data-t="finish"></button>
       </div>
     </section>
+    <i id="hand" aria-hidden="true" hidden></i>
   </main>
 
   <div id="win" class="overlay low" role="dialog" aria-modal="true" aria-labelledby="win-title" hidden>
@@ -73,6 +75,7 @@
       <h2 id="win-title"></h2>
       <p id="win-text"></p>
       <p id="win-bonus" class="bonus"></p>
+      <div class="journey"><span id="win-chapter"></span><div class="bar"><i id="win-bar"></i></div></div>
       <div class="row">
         <button id="retry" type="button" data-t="retry"></button>
         <button id="next" class="primary" type="button"></button>

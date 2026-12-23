@@ -1,9 +1,10 @@
 // Boots the game and owns everything around a level: screens, saves, settings, hints and ads.
-import { LANGUAGES, chapterStars, completeLevel, nextLevel, parseProgress, totalStars, unlocked } from '../core/progress.js';
+import { LANGUAGES, chapterStars, completeLevel, finishedCount, nextLevel, parseProgress, totalStars, unlocked } from '../core/progress.js';
 import { CHAPTERS, LEVELS } from '../levels/levels.js';
 import { createPlatform } from '../platform/platform.js';
 import { benchArt, icons, peg, stars } from './art.js';
 import { drawTarget } from './cloth.js';
+import { createHero } from './hero.js';
 import { LANGUAGE_NAMES, pickLanguage, texts } from './i18n.js';
 import { createPlay } from './play.js';
 import { createSound } from './sound.js';
@@ -34,7 +35,10 @@ const [saved] = await Promise.all([
 let progress = parseProgress(saved);
 let lang;
 let T;
-const play = createPlay({ sound, takeHint, onWin });
+let hintsUsed = 0; // in the level being played, for the statistics
+const finished = () => ({ count: finishedCount(progress, IDS), has: (id) => Boolean(progress.stars[id]) });
+const play = createPlay({ sound, finished, takeHint, onWin, onWrong: (index) => platform.track('wrong_reveal', { level: index + 1 }) });
+const hero = createHero($('hero'));
 
 function update(changes) {
   progress = { ...progress, ...changes };
@@ -49,7 +53,7 @@ function show(name) {
   for (const id of ['loading', 'title', 'map', 'game']) $(id).hidden = id !== name;
   if (screen === 'game' && name !== 'game') play.leave();
   screen = name;
-  if (name === 'title') refreshTitle();
+  if (name === 'title') { refreshTitle(); hero.start(); } else hero.stop();
   if (name === 'map') buildMap();
 }
 
@@ -67,6 +71,7 @@ function closeOverlay(id) {
 }
 
 function openLevel(i) {
+  hintsUsed = 0;
   show('game');
   play.open(i);
   platform.levelStarted(i + 1);
@@ -111,18 +116,27 @@ function buildMap() {
 
 async function onWin(index, earned, steps) {
   const level = LEVELS[index];
-  const result = completeLevel(progress, CHAPTERS[level.chapter].map((l) => l.id), level.id, earned);
+  const chapter = CHAPTERS[level.chapter].map((l) => l.id);
+  const first = !progress.stars[level.id];
+  const before = finishedCount(progress, chapter);
+  const result = completeLevel(progress, chapter, level.id, earned);
   update(result.progress);
   platform.submitScore(totalStars(progress));
   platform.levelCompleted(index + 1);
+  if (first && index === 0) platform.track('tutorial_completed');
+  platform.track('level_result', { level: index + 1, stars: earned, steps, par: level.par, hints: hintsUsed, first_time: first });
   const last = index === LEVELS.length - 1;
   $('win-stars').innerHTML = stars(earned);
   $('win-stars').setAttribute('aria-label', T.starsLabel(earned));
   $('win-title').textContent = T.won[earned - 1];
   $('win-text').textContent = T.result(steps, level.par);
   $('win-bonus').textContent = [result.bonus && T.bonus(T.chapters[level.chapter], result.bonus), last && T.all].filter(Boolean).join(' · ');
+  const now = finishedCount(progress, chapter);
+  $('win-chapter').textContent = T.journey(T.chapters[level.chapter], now, chapter.length);
+  $('win-bar').style.width = `${(before / chapter.length) * 100}%`;
+  setTimeout(() => { $('win-bar').style.width = `${(now / chapter.length) * 100}%`; }, 900);
   $('next').textContent = last ? T.levels : T.next;
-  $('petals').innerHTML = Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i * 53) % 90}0ms;--c:${['#ffcf5c', '#e2653f', '#5d93d6', '#58a86f'][i % 4]}"></i>`).join('');
+  $('petals').innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i * 53) % 90}0ms;--c:${['#ffcf5c', '#e2653f', '#5d93d6', '#58a86f'][i % 4]}"></i>`).join('');
   openOverlay('win');
   sound.win();
   for (let i = 1; i <= earned; i++) setTimeout(() => sound.star(i), 450 + i * 180);
@@ -156,7 +170,7 @@ function refreshHints() {
 
 let answerOffer = null;
 async function takeHint() {
-  if (!platform.rewardedSupported()) return true;
+  if (!platform.rewardedSupported()) { hintsUsed++; return true; }
   if (!progress.hints) {
     $('more-text').textContent = T.noHintsText;
     openOverlay('more-hints');
@@ -165,6 +179,7 @@ async function takeHint() {
     if (!accepted) return false;
   }
   update({ hints: progress.hints - 1 });
+  hintsUsed++;
   return true;
 }
 $('later').addEventListener('click', () => answerOffer(false));
@@ -238,6 +253,8 @@ if (platform.paused()) pause(true);
 setLanguage(progress.lang ?? pickLanguage(platform.language));
 refreshHints();
 step(100);
-show('title');
+// First-time players land in the game itself. The title screen is for coming back to.
+if (finished().count) show('title'); else { show('game'); play.open(0); }
 platform.ready();
+if (screen === 'game') platform.levelStarted(1);
 sound.loadMusic();

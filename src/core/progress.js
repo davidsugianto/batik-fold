@@ -29,6 +29,8 @@ export const record = (progress, id, stars) => ({
 
 export const chapterStars = (progress, ids) => ids.reduce((sum, id) => sum + (progress.stars[id] ?? 0), 0);
 
+export const finishedCount = (progress, ids) => ids.filter((id) => progress.stars[id]).length;
+
 export const totalStars = (progress) => chapterStars(progress, Object.keys(progress.stars));
 
 export const unlocked = (progress, ids, index) => index === 0 || Boolean(progress.stars[ids[index - 1]]);

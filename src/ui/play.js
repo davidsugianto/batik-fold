@@ -1,15 +1,17 @@
 // The game screen: one level being played.
+import { buttonsFor, coached } from '../core/coach.js';
 import { DYES, apply, capSize, createState, isSolved, mismatches, regionSize, stars } from '../core/game.js';
 import { solve } from '../core/solver.js';
 import { LEVELS } from '../levels/levels.js';
-import { capArt, foldArt, jarArt } from './art.js';
+import { capArt, foldArt, hand, jarArt, stars as starRow } from './art.js';
 import { COLORS, createClothView, drawTarget } from './cloth.js';
 
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
+// finished() lists how many levels are done and whether a given one is.
 // takeHint() resolves true when the player may see a hint. onWin(index, stars, steps) follows a reveal.
-export function createPlay({ sound, takeHint, onWin }) {
+export function createPlay({ sound, finished, takeHint, onWin, onWrong }) {
   const canvas = $('cloth');
   const cloth = createClothView(canvas);
   let T;
@@ -19,10 +21,17 @@ export function createPlay({ sound, takeHint, onWin }) {
   let cap;
   let cursor = null; // stamp position under the mouse or keyboard
   let turn = 0; // bumped on every input, so late animations and ads cannot act on a newer board
+  let pointed = null; // what the hand points at: an element, or a stamp position on the cloth
   let hintedState = null; // asking again on the same board is free
 
   const state = () => history.at(-1);
-  const say = (text) => { $('message').textContent = text; };
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const say = (text) => {
+    if ($('message').textContent === text) return;
+    $('message').textContent = text;
+    if (text && !calm.matches) $('message').animate([{ transform: 'scale(.94)', opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' });
+  };
+  $('hand').innerHTML = hand;
 
   // The first level explains itself step by step; later ones may carry a single tip.
   function guide() {
@@ -39,6 +48,7 @@ export function createPlay({ sound, takeHint, onWin }) {
     button.dataset.key = key;
     button.innerHTML = html;
     button.setAttribute('aria-label', label);
+    button.style.setProperty('--i', $('game').querySelectorAll('.tool').length);
     button.addEventListener('click', onClick);
     parent.append(button);
   }
@@ -53,6 +63,12 @@ export function createPlay({ sound, takeHint, onWin }) {
     for (const d of level.dyes) {
       toolButton($('dyes'), { key: d, html: `${jarArt(COLORS[DYES[d]])}<span>${T.dyes[d]}</span>`, label: `${T.dye}: ${T.dyes[d]}`, onClick: () => act({ type: 'dip', dye: d }) });
     }
+    // Tools grow to fill the tray: one row when they fit, otherwise folds above the rest.
+    const [folds, rest] = [$('folds').children.length, level.caps.length + level.dyes.length];
+    const oneRow = folds + rest <= 5;
+    $('game').style.setProperty('--n', oneRow ? folds + rest : Math.max(folds, rest));
+    $('game').style.setProperty('--rows', oneRow ? 1 : 2);
+    $('game').style.setProperty('--widest', Math.max(folds, level.caps.length, level.dyes.length));
     // Which dyes make each mixed colour of the pattern.
     const mixed = [...new Set(level.target)].filter((c) => c & (c - 1)).sort((a, b) => a - b);
     const swatch = (c) => `<i style="background:${COLORS[c]}"></i>`;
@@ -71,6 +87,7 @@ export function createPlay({ sound, takeHint, onWin }) {
     buildTools();
     refresh();
     say(guide() ?? T.start);
+    lead();
   }
 
   function open(i) {
@@ -86,6 +103,7 @@ export function createPlay({ sound, takeHint, onWin }) {
     cloth.show(state());
     setText(T);
     layout();
+    cloth.animate('enter', state());
   }
 
   const fits = (c) => {
@@ -108,7 +126,9 @@ export function createPlay({ sound, takeHint, onWin }) {
       cursor = null;
       cloth.setPreview(null);
     }
-    $('steps').innerHTML = `<span>${T.steps} </span><b>${s.steps}</b>/${level.par}`;
+    // The stars still within reach, next to the steps spent.
+    $('steps').innerHTML = `<span class="stars">${starRow(stars(s.steps, level.par))}</span><b>${s.steps}</b>/${level.par}`;
+    $('steps').setAttribute('aria-label', `${T.steps} ${s.steps}/${level.par}`);
     for (const b of $('folds').children) b.setAttribute('aria-pressed', b.dataset.key === s.fold);
     for (const b of $('caps').children) {
       b.setAttribute('aria-pressed', b.dataset.key === cap);
@@ -117,12 +137,57 @@ export function createPlay({ sound, takeHint, onWin }) {
     for (const b of $('dyes').children) b.disabled = s.used.includes(b.dataset.key);
     $('undo').disabled = history.length < 2;
     $('reset').disabled = s === history[0];
-    if (isSolved(s, level.target)) $('finish').classList.add('cue');
+    const solved = isSolved(s, level.target);
+    if (solved) $('finish').classList.add('cue');
+    const done = finished().count;
+    const buttons = buttonsFor(done, { solved, dead: done === 0 && !solve(s, level.target, level) });
+    // Reveal keeps its place while it waits, so the cloth does not jump.
+    $('finish').classList.toggle('waiting', !buttons.finish);
+    for (const id of ['undo', 'hint', 'reset']) $(id).hidden = !buttons[id];
+    // In the first level only one of the two is ever useful, so it gets the whole row.
+    $('finish').hidden = done === 0 && buttons.undo;
+    $('game').classList.toggle('newcomer', done === 0);
+  }
+
+  function point(at) {
+    pointed = at;
+    placeHand();
+  }
+  function placeHand() {
+    $('hand').hidden = !pointed;
+    if (!pointed) return;
+    const frame = $('game').getBoundingClientRect();
+    const box = pointed instanceof Element ? pointed.getBoundingClientRect() : null;
+    const { x, y } = box ? { x: box.left + box.width / 2, y: box.top + box.height * 0.55 } : cloth.centre(pointed);
+    $('hand').classList.toggle('above', y - frame.top > frame.height * 0.85);
+    $('hand').style.translate = `${x - frame.left}px ${y - frame.top}px`;
+  }
+
+  // Marks one move on the board, with the hand on it.
+  function mark(move) {
+    if (move.type === 'stamp') {
+      selectCap(move.cap);
+      cloth.setHint(move);
+      return point(move);
+    }
+    const [group, key] = move.type === 'fold' ? ['folds', move.fold] : ['dyes', move.dye];
+    const button = $(group).querySelector(`[data-key="${key}"]`);
+    button.classList.add('cue');
+    return point(button);
+  }
+
+  // Where a level teaches something new, the hand shows the next move unasked.
+  function lead() {
+    if (!coached(index, history.length - 1, finished().has(level.id))) return;
+    const plan = solve(state(), level.target, level);
+    if (plan?.length) mark(plan[0]);
+    else point(plan ? $('finish') : $('undo'));
   }
 
   function clearCues() {
     $('game').querySelectorAll('.cue').forEach((el) => el.classList.remove('cue'));
     cloth.setHint(null);
+    point(null);
   }
 
   function act(action) {
@@ -138,6 +203,7 @@ export function createPlay({ sound, takeHint, onWin }) {
     if (action.type === 'fold') { cursor = null; cloth.setPreview(null); }
     refresh();
     say(guide() ?? '');
+    lead();
   }
 
   function showCurrent() {
@@ -148,6 +214,7 @@ export function createPlay({ sound, takeHint, onWin }) {
     sound.play('undo');
     refresh();
     say(guide() ?? '');
+    lead();
   }
 
   async function reveal() {
@@ -161,10 +228,11 @@ export function createPlay({ sound, takeHint, onWin }) {
       sound.wrong();
       say(T.wrong(mismatches(s, level.target).length));
       cloth.animate('wrong', s);
+      onWrong(index);
       return;
     }
-    cloth.show({ ...s, fold: 'none', wax: new Uint8Array(s.wax.length) });
-    await wait(500);
+    await cloth.animate('shine', { ...s, fold: 'none', wax: new Uint8Array(s.wax.length) });
+    if (mine === turn) await wait(150);
     if (mine === turn) onWin(index, stars(s.steps, level.par), s.steps);
     else cloth.show(state());
   }
@@ -176,11 +244,13 @@ export function createPlay({ sound, takeHint, onWin }) {
     if (!plan) {
       clearCues();
       $('undo').classList.add('cue');
+      point($('undo'));
       return say(T.dead);
     }
     if (!plan.length) {
       clearCues();
       $('finish').classList.add('cue');
+      point($('finish'));
       return say(T.hintDone);
     }
     if (hintedState !== s && !(await takeHint())) return undefined;
@@ -188,14 +258,8 @@ export function createPlay({ sound, takeHint, onWin }) {
     hintedState = s;
     clearCues();
     const [first] = plan;
-    if (first.type === 'stamp') {
-      selectCap(first.cap);
-      cloth.setHint(first);
-      return say(T.hintStamp);
-    }
-    const [group, key, text] = first.type === 'fold' ? ['folds', first.fold, T.hintFold] : ['dyes', first.dye, T.hintDip];
-    $(group).querySelector(`[data-key="${key}"]`).classList.add('cue');
-    return say(text);
+    mark(first);
+    return say({ stamp: T.hintStamp, fold: T.hintFold, dip: T.hintDip }[first.type]);
   }
 
   // Hover previews with a mouse; touch previews on press, adjusts on drag, stamps on release.
@@ -249,6 +313,7 @@ export function createPlay({ sound, takeHint, onWin }) {
     if (!level || !clientWidth) return;
     cloth.resize(Math.max(80, Math.floor(Math.min(clientWidth, clientHeight))));
     drawTarget($('target'), level.size, level.target);
+    placeHand();
   }
   new ResizeObserver(layout).observe($('cloth-area'));
 

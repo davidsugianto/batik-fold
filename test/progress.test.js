@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHAPTER_HINTS, FREE_HINTS, chapterStars, completeLevel, nextLevel, parseProgress, record, totalStars, unlocked } from '../src/core/progress.js';
+import { CHAPTER_HINTS, FREE_HINTS, chapterStars, completeLevel, finishedCount, nextLevel, parseProgress, record, totalStars, unlocked } from '../src/core/progress.js';
 
 const fresh = { v: 2, stars: {}, hints: FREE_HINTS, sound: true, music: true, lang: null };
 
@@ -47,4 +47,10 @@ test('finishing a chapter gives hints once', () => {
   assert.equal(r.bonus, 0);
   assert.deepEqual(r.progress.stars, { a: 2, b: 3 });
   assert.equal(r.progress.hints, FREE_HINTS + CHAPTER_HINTS);
+});
+
+test('counts finished levels, for a chapter or overall', () => {
+  const p = parseProgress({ stars: { a: 3, c: 1 } });
+  assert.equal(finishedCount(p, ['a', 'b', 'c']), 2);
+  assert.equal(finishedCount(p, ['b']), 0);
 });

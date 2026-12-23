@@ -13,7 +13,7 @@ const TEXT = {
     folds: { none: 'Unfold', lr: 'Fold left-right', ud: 'Fold top-bottom', quad: 'Fold in four' },
     capLabel: (n) => `Stamp ${n}`,
     start: 'Copy the pattern, then press Reveal.',
-    first: ['White must stay white. Tap the middle of the cloth to wax it.', 'Waxed cloth takes no dye. Now dip it in Yellow.', 'Press Reveal to melt the wax.'],
+    first: ['Tap the middle. Wax keeps it white!', 'Now dip the cloth in Yellow.', 'Melt the wax and see your batik!'],
     tips: {
       3: 'Dyes mix: Yellow then Blue makes Green. Wax locks in the colour under it.',
       11: 'Fold first: one stamp prints through every layer.',
@@ -27,6 +27,7 @@ const TEXT = {
     dead: 'Some squares can no longer match. Undo first.',
     hintFold: 'Try the marked fold.', hintStamp: 'Stamp the marked spot.', hintDip: 'Try the marked dye.', hintDone: 'The pattern is done. Press Reveal!',
     won: ['Pattern complete', 'Nice work!', 'Perfect!'], result: (s, p) => (s <= p ? `${s} steps. No shorter way exists!` : `${s} steps. It can be done in ${p}.`),
+    journey: (name, n, all) => `${name} · ${n}/${all}`,
     bonus: (name, n) => `Chapter “${name}” complete: +${n} hints`, all: 'You finished all 60 patterns. Thank you for playing!',
     noHints: 'Out of hints', noHintsText: 'Watch an ad to get 3 hints? You can also keep playing without them.', watch: 'Watch ad: +3 hints', later: 'Not now',
     noAd: 'No ad is available right now. Please try again later.',
@@ -44,7 +45,7 @@ const TEXT = {
     folds: { none: 'Buka lipatan', lr: 'Lipat kiri-kanan', ud: 'Lipat atas-bawah', quad: 'Lipat empat' },
     capLabel: (n) => `Cap ${n}`,
     start: 'Tiru polanya, lalu tekan Lorod.',
-    first: ['Yang putih harus tetap putih. Ketuk tengah kain untuk memberi malam.', 'Bagian bermalam tidak kena warna. Sekarang celup ke Kuning.', 'Tekan Lorod untuk meluruhkan malam.'],
+    first: ['Ketuk bagian tengah. Malam menjaganya tetap putih!', 'Sekarang celup kainnya ke Kuning.', 'Tekan Lorod untuk melelehkan malam!'],
     tips: {
       3: 'Warna bercampur: Kuning lalu Biru jadi Hijau. Malam mengunci warna di bawahnya.',
       11: 'Lipat dulu: satu cap tembus ke semua lapisan.',
@@ -58,6 +59,7 @@ const TEXT = {
     dead: 'Ada petak yang sudah terlanjur salah. Undo dulu.',
     hintFold: 'Coba lipatan yang ditandai.', hintStamp: 'Cap di tempat yang ditandai.', hintDip: 'Coba celup ke warna yang ditandai.', hintDone: 'Polanya sudah jadi. Tekan Lorod!',
     won: ['Pola selesai', 'Bagus!', 'Sempurna!'], result: (s, p) => (s <= p ? `${s} langkah. Tidak ada cara yang lebih pendek!` : `${s} langkah. Bisa selesai dalam ${p}.`),
+    journey: (name, n, all) => `${name} · ${n}/${all}`,
     bonus: (name, n) => `Bab “${name}” selesai: +${n} petunjuk`, all: 'Semua 60 pola selesai. Terima kasih sudah bermain!',
     noHints: 'Petunjuk habis', noHintsText: 'Tonton iklan untuk mendapat 3 petunjuk? Kamu juga bisa lanjut tanpa petunjuk.', watch: 'Tonton iklan: +3 petunjuk', later: 'Nanti saja',
     noAd: 'Iklan belum tersedia. Coba lagi nanti.',
