@@ -5,6 +5,7 @@ import { ITEMS, motifChoices, motifOf, newItems, nextGift, owns } from '../core/
 import { dailyLevel } from '../levels/daily.js';
 import { CHAPTERS, LEVELS } from '../levels/levels.js';
 import { createPlatform } from '../platform/platform.js';
+import { VERSION } from '../version.js';
 import { benchArt, icons, peg, stars } from './art.js';
 import { clothImage, drawTarget } from './cloth.js';
 import { goodsArt } from './goods.js';
@@ -21,7 +22,7 @@ const today = () => dayOf(new Date());
 const AD_HINTS = 3;
 const FIRST_AD_LEVEL = 3; // no interstitial until the player has finished this many levels
 
-const platform = await createPlatform(window.bridge);
+const platform = await createPlatform(window.bridge, { version: VERSION });
 const sound = createSound();
 let loaded = 0;
 const step = (share) => {

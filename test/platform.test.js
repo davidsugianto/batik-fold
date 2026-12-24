@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createPlatform } from '../src/platform/platform.js';
+import { VERSION } from '../src/version.js';
 
 // Stands in for the parts of Playgama Bridge 2.5 the adapter touches. States are emitted the way the
 // real SDK does it: show() reports loading, then the outcome.
@@ -105,4 +107,22 @@ test('game events reach the SDK analytics and never break the game', async () =>
   (await createPlatform(b)).track('level_result', {});
   (await createPlatform(fakeBridge())).track('level_result', {});
   (await createPlatform(undefined)).track('level_result', {});
+});
+
+test('the SDK knows the game version before it starts, so error reports name the build', async () => {
+  const b = fakeBridge();
+  let atStart;
+  b.initialize = async () => { atStart = b.gameVersion; };
+  await createPlatform(b, { version: '1.2.3' });
+  assert.equal(atStart, '1.2.3');
+});
+
+test('a version the SDK refuses does not stop the game', async () => {
+  const b = fakeBridge();
+  Object.defineProperty(b, 'gameVersion', { set() { throw new Error('refused'); } });
+  assert.equal((await createPlatform(b, { version: '1.2.3' })).id, 'youtube');
+});
+
+test('the version in the game matches package.json', () => {
+  assert.equal(VERSION, JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
 });

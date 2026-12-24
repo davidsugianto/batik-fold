@@ -3,8 +3,10 @@
 const SAVE_KEY = 'save';
 const quiet = (promise) => Promise.resolve(promise).catch(() => {});
 
-export async function createPlatform(bridge, { adWait = 6000 } = {}) {
+export async function createPlatform(bridge, { adWait = 6000, version } = {}) {
   let on = Boolean(bridge);
+  // Set before initialize, so even errors during startup are reported with the build they came from.
+  try { if (on && version) bridge.gameVersion = version; } catch { /* reports just lack a version */ }
   try { await bridge?.initialize(); } catch { on = false; }
 
   const listen = (event, callback) => { if (on) bridge.platform.on(bridge.EVENT_NAME[event], callback); };
